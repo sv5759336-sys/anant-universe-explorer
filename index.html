@@ -85,24 +85,30 @@
         <div class="scene-toolbar">
           <div class="view-switch" role="group" aria-label="Three dimensional view">
             <button class="view-chip active" data-view="solar">Solar System</button>
+            <button class="view-chip" data-view="earth">Earth Globe</button>
             <button class="view-chip" data-view="deep">Deep Universe</button>
           </div>
           <div class="scene-actions">
             <button class="scene-button" id="reset-camera" title="Reset camera">◎ <span>Reset</span></button>
             <button class="scene-button" id="toggle-motion" title="Pause or resume planetary motion">Ⅱ <span>Pause</span></button>
+            <button class="scene-button" id="refresh-ephemerides" title="Fetch current planetary positions from JPL Horizons">↻ <span>Positions</span></button>
+            <button class="scene-button" id="refresh-satellites" title="Fetch and propagate current satellite TLEs">⌁ <span>Satellites</span></button>
             <button class="scene-button" id="download-image" title="Download the current 3D view as an image">▣ <span>Save image</span></button>
             <button class="scene-button" id="download-object" title="Download selected object's data">↓ <span>Download data</span></button>
           </div>
         </div>
         <div class="universe-stage" id="universe-stage">
           <div id="three-canvas" class="three-canvas"></div>
+          <div id="earth-globe" class="earth-globe hidden" aria-label="Interactive three dimensional Earth globe">
+            <div class="earth-map-credit">© OpenStreetMap contributors · 3D globe</div>
+          </div>
           <div class="stage-label"><span class="live-dot"></span><span id="stage-mode">SOLAR SYSTEM · 3D</span><span class="stage-divider">/</span><span id="stage-date"></span></div>
           <div class="stage-hint">DRAG TO ROTATE <b>·</b> SCROLL TO ZOOM <b>·</b> SELECT AN OBJECT</div>
           <div id="map-message" class="map-message hidden" role="status"></div>
         </div>
         <div class="map-lower">
           <div class="object-browser">
-            <div class="section-heading compact"><div><p class="eyebrow">SUPPORTED OBJECTS</p><h2>Explore nearby</h2></div><label class="filter-label">FILTER <select id="object-filter" aria-label="Filter object categories"><option value="all">All objects</option><option>Planet</option><option>Moon</option><option>Star</option><option>Galaxy</option><option>Nebula</option></select></label></div>
+            <div class="section-heading compact"><div><p class="eyebrow">SUPPORTED OBJECTS</p><h2>Explore nearby</h2></div><label class="filter-label">FILTER <select id="object-filter" aria-label="Filter object categories"><option value="all">All objects</option><option>Planet</option><option>Moon</option><option>Star</option><option>Galaxy</option><option>Nebula</option><option>Exoplanet</option><option>Small Solar System body</option><option>Artificial satellite</option></select></label></div>
             <div class="object-strip" id="object-strip"></div>
           </div>
           <aside class="object-panel" id="object-panel" aria-live="polite">
@@ -111,6 +117,7 @@
             <p class="object-summary" id="object-summary">Click a celestial body in the scene or choose one from the object list to inspect its available facts and sources.</p>
             <dl class="facts-list" id="object-facts"></dl>
             <div class="panel-footer"><a id="object-source" class="source-link" href="#" target="_blank" rel="noreferrer">Scientific source ↗</a><button id="focus-object" class="text-button hidden">Focus in 3D ↗</button></div>
+            <p id="object-data-status" class="data-status">Select an object to view source and data time.</p>
           </aside>
         </div>
       </section>
@@ -120,6 +127,12 @@
 
     <footer><span>ANANT · EXPLORE BEYOND LIMITS</span><span>3D ONLY · Source-backed · Coverage varies</span></footer>
   </main>
+
+  <section id="assistant-response" class="assistant-response hidden" aria-live="polite">
+    <button class="icon-button" id="close-assistant-response" aria-label="Close assistant response">×</button>
+    <div id="assistant-response-text"></div>
+    <a id="assistant-response-source" class="source-link hidden" href="#" target="_blank" rel="noreferrer">Source ↗</a>
+  </section>
 
   <section class="assistant-dock" aria-label="ANANT assistant">
     <div class="assistant-symbol">✦</div>
