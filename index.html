@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b18">
+  <title>ANANT — Universe Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='.9em' font-size='56'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ANANT">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-page="Dashboard" aria-label="ANANT home">
+      <span class="brand-mark">✦</span><span class="brand-name">ANANT</span>
+    </a>
+    <div class="brand-caption">THE UNIVERSE, CONNECTED</div>
+    <nav id="nav" aria-label="Main navigation">
+      <button class="nav-item active" data-page="Dashboard"><span>⌂</span><label>Dashboard</label></button>
+      <button class="nav-item" data-page="Universe Map"><span>◉</span><label>Universe Map</label></button>
+      <button class="nav-item" data-page="Explore"><span>✧</span><label>Explore</label></button>
+      <button class="nav-item" data-page="Space News"><span>▤</span><label>Space News</label></button>
+      <button class="nav-item" data-page="Discoveries"><span>⌕</span><label>Discoveries</label></button>
+      <button class="nav-item" data-page="Observation & Events"><span>◷</span><label>Observation &amp; Events</label></button>
+      <button class="nav-item" data-page="AI Assistant"><span>✦</span><label>ANANT AI</label></button>
+      <div class="nav-spacer"></div>
+      <button class="nav-item" data-page="Settings"><span>⚙</span><label>Settings</label></button>
+      <button class="nav-item" data-page="About ANANT"><span>ⓘ</span><label>About ANANT</label></button>
+    </nav>
+    <button class="collapse-button" id="collapse" aria-label="Collapse sidebar">⇤ <span>Collapse</span></button>
+  </aside>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <button class="icon-button menu-button" id="menu" aria-label="Open navigation">☰</button>
+      <form class="searchbar" id="search-form" role="search">
+        <span aria-hidden="true">⌕</span>
+        <input id="search" autocomplete="off" placeholder="Search planets, stars, galaxies..." aria-label="Search the supported object catalogue">
+        <button type="submit">EXPLORE <span>↗</span></button>
+      </form>
+      <div class="system-status"><i></i><span id="status">3D SYSTEM READY</span></div>
+    </header>
+
+    <section class="page-heading">
+      <div><p class="eyebrow">PROJECT ANANT · अनंत</p><h1 id="page-title">Explore beyond limits.</h1><p id="page-subtitle">A 3D gateway to our Solar System and the wider Universe.</p></div>
+      <time id="today"></time>
+    </section>
+
+    <section class="content" id="content">
+      <section class="dashboard-view" id="dashboard-view">
+        <div class="welcome-card">
+          <div class="welcome-copy">
+            <p class="eyebrow">WELCOME TO ANANT</p>
+            <h2>Curiosity has<br><em>no boundaries.</em></h2>
+            <p>Travel through a living 3D universe. Select an object to learn what is known, where the information comes from, and what remains uncertain.</p>
+            <button class="primary-button" data-open-map>ENTER THE 3D UNIVERSE <span>↗</span></button>
+          </div>
+          <div class="welcome-cosmos" aria-hidden="true"><div class="welcome-orbit orbit-a"></div><div class="welcome-orbit orbit-b"></div><div class="welcome-sun"></div><div class="welcome-planet"></div></div>
+        </div>
+        <div class="metric-row">
+          <article class="metric-card"><span>OUR HOME</span><strong>Earth</strong><small>Planet · Solar System</small></article>
+          <article class="metric-card"><span>OUR STAR</span><strong>Sun</strong><small>G-type main-sequence star</small></article>
+          <article class="metric-card"><span>OUR GALAXY</span><strong>Milky Way</strong><small>Barred spiral galaxy</small></article>
+          <article class="metric-card"><span>DATA POLICY</span><strong>Sources first</strong><small>Unknowns stay unknown</small></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">START YOUR JOURNEY</p><h2>Choose a destination</h2></div><button class="text-button" data-page="Explore">Browse catalogue ↗</button></div>
+        <div class="destination-grid" id="destinations"></div>
+        <div class="source-note"><span>✦</span><p>Celestial artwork is generated locally for exploration. Scale, placement and some appearance are illustrative; object facts link to scientific sources.</p></div>
+      </section>
+
+      <section class="map-view hidden" id="map-view" aria-label="Interactive three dimensional universe">
+        <div class="scene-toolbar">
+          <div class="view-switch" role="group" aria-label="Three dimensional view">
+            <button class="view-chip active" data-view="solar">Solar System</button>
+            <button class="view-chip" data-view="deep">Deep Universe</button>
+          </div>
+          <div class="scene-actions">
+            <button class="scene-button" id="reset-camera" title="Reset camera">◎ <span>Reset</span></button>
+            <button class="scene-button" id="toggle-motion" title="Pause or resume planetary motion">Ⅱ <span>Pause</span></button>
+            <button class="scene-button" id="download-image" title="Download the current 3D view as an image">▣ <span>Save image</span></button>
+            <button class="scene-button" id="download-object" title="Download selected object's data">↓ <span>Download data</span></button>
+          </div>
+        </div>
+        <div class="universe-stage" id="universe-stage">
+          <div id="three-canvas" class="three-canvas"></div>
+          <div class="stage-label"><span class="live-dot"></span><span id="stage-mode">SOLAR SYSTEM · 3D</span><span class="stage-divider">/</span><span id="stage-date"></span></div>
+          <div class="stage-hint">DRAG TO ROTATE <b>·</b> SCROLL TO ZOOM <b>·</b> SELECT AN OBJECT</div>
+          <div id="map-message" class="map-message hidden" role="status"></div>
+        </div>
+        <div class="map-lower">
+          <div class="object-browser">
+            <div class="section-heading compact"><div><p class="eyebrow">SUPPORTED OBJECTS</p><h2>Explore nearby</h2></div><label class="filter-label">FILTER <select id="object-filter" aria-label="Filter object categories"><option value="all">All objects</option><option>Planet</option><option>Moon</option><option>Star</option><option>Galaxy</option><option>Nebula</option></select></label></div>
+            <div class="object-strip" id="object-strip"></div>
+          </div>
+          <aside class="object-panel" id="object-panel" aria-live="polite">
+            <div class="panel-topline"><span class="eyebrow">OBJECT PROFILE</span><button class="icon-button" id="close-panel" aria-label="Close object panel">×</button></div>
+            <h2 id="object-name">Select an object</h2><p class="object-type" id="object-type">3D exploration</p>
+            <p class="object-summary" id="object-summary">Click a celestial body in the scene or choose one from the object list to inspect its available facts and sources.</p>
+            <dl class="facts-list" id="object-facts"></dl>
+            <div class="panel-footer"><a id="object-source" class="source-link" href="#" target="_blank" rel="noreferrer">Scientific source ↗</a><button id="focus-object" class="text-button hidden">Focus in 3D ↗</button></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="page-view" class="page-view hidden"></section>
+    </section>
+
+    <footer><span>ANANT · EXPLORE BEYOND LIMITS</span><span>3D ONLY · Source-backed · Coverage varies</span></footer>
+  </main>
+
+  <section class="assistant-dock" aria-label="ANANT assistant">
+    <div class="assistant-symbol">✦</div>
+    <div class="assistant-context"><strong>ANANT AI</strong><span id="assistant-context">Explore with questions or navigation commands</span></div>
+    <form id="assistant-form" class="assistant-form">
+      <input id="assistant-input" autocomplete="off" placeholder="Ask about an object or say “take me to Mars”..." aria-label="Ask ANANT">
+      <button type="submit" aria-label="Send question">↑</button>
+    </form>
+    <button class="assistant-open" data-page="AI Assistant">OPEN ASSISTANT</button>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

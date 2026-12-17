@@ -1,0 +1,19 @@
+{
+  "name": "ANANT — Universe Explorer",
+  "short_name": "ANANT",
+  "description": "A source-aware, 3D-first journey through supported astronomical objects.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b18",
+  "theme_color": "#070b18",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
