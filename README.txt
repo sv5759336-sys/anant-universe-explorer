@@ -19,6 +19,7 @@ OPEN ON A PHONE
 IMPORTANT LIMITS
 - This is a research prototype with partial object coverage, not a complete Universe map.
 - JPL Horizons and CelesTrak station data are fetched live when available; the on-screen spatial scale is illustrative.
+- Pune, Akluj, Maharashtra and India have bundled approximate location coordinates; other place searches need the live Photon service.
 - Earth uses a 3D ellipsoid with OpenStreetMap raster tiles. There is no 2D map, terrain, satellite imagery layer or street view.
 - Gemini requires the user's own API key. A local WebGPU model may be used as fallback, with a large first download.
 - AI output and third-party data may be incomplete or unavailable. Verify scientific claims at the linked sources.

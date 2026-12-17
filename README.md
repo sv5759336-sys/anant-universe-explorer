@@ -26,6 +26,7 @@ Open `http://localhost:8000`. Hosted Three.js, CesiumJS, textures, fonts and rem
 - Responsive phone/desktop layout, PWA installation support, offline app-shell caching and downloadable JSON/PNG exports.
 - Three.js Solar System/deep-sky scene with selection, search, camera controls and source-linked object profiles.
 - CesiumJS 3D Earth globe with OpenStreetMap raster tiles and Photon/OpenStreetMap place search/reverse lookup. There is no 2D map mode, terrain or street-level imagery.
+- Offline place lookup for Pune, Akluj, Maharashtra and India; other Earth locations require the Photon place service.
 - Major-body surface textures loaded from the [Solar System Scope texture catalogue](https://www.solarsystemscope.com/textures/) when reachable; procedural visuals are used as fallback.
 - On-demand JPL Horizons vectors for supported planets and the Moon. The displayed timestamp and data source are shown; requests can fail, and scene scale/visual placements remain illustrative.
 - CelesTrak station-group TLE data propagated with satellite.js when reachable. This is not a comprehensive satellite catalogue; TLE accuracy degrades with age.

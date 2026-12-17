@@ -27,6 +27,12 @@ const objects = [
   {id:'andromeda',name:'Andromeda Galaxy',type:'Galaxy',color:0x84a8ec,radius:1.3,deep:true,description:'The nearest large spiral galaxy to the Milky Way. Its map position in this view is illustrative.',facts:{'Distance':'About 2.5 million light-years','Catalogue':'M31','Type':'Barred spiral galaxy'},source:'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=M%2031'},
   {id:'milky-way',name:'Milky Way',type:'Galaxy',color:0x9c80eb,radius:1.5,deep:true,description:'The barred spiral galaxy that contains the Solar System. The Sun lies in the Orion Spur.',facts:{'Estimated diameter':'About 100,000 light-years','Type':'Barred spiral galaxy','Solar location':'Orion Spur'},source:'https://science.nasa.gov/universe/galaxies/types/'}
 ];
+const knownEarthLocations=[
+  {name:'Pune, Maharashtra, India',aliases:['pune','pune, india','pune, maharashtra','pune, maharashtra, india'],latitude:18.5204,longitude:73.8567,properties:{country:'India',state:'Maharashtra'}},
+  {name:'Akluj, Maharashtra, India',aliases:['akluj','akluj, india','akluj, maharashtra','akluj, maharashtra, india'],latitude:17.887,longitude:75.023,properties:{country:'India',state:'Maharashtra'}},
+  {name:'Maharashtra, India',aliases:['maharashtra','maharashtra, india'],latitude:19.7515,longitude:75.7139,properties:{country:'India',state:'Maharashtra'}},
+  {name:'India',aliases:['india'],latitude:22.9734,longitude:78.6569,properties:{country:'India'}}
+];
 const textureCatalogue='https://www.solarsystemscope.com/textures/download/';
 const planetTextures={
   mercury:'2k_mercury.jpg',venus:'2k_venus_surface.jpg',earth:'2k_earth_daymap.jpg',
@@ -38,7 +44,7 @@ const satelliteFeed='https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&
 const satelliteLibrary='https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/+esm';
 const horizonsApi='https://ssd-api.jpl.nasa.gov/horizons.api';
 const $ = selector => document.querySelector(selector);
-const sceneState = {view:'solar',selected:null,paused:false,elapsed:0,meshes:new Map(),orbitControls:null,renderer:null,scene:null,camera:null,fallback:null,ephemerides:null,ephemerisLoading:false,satellites:[],satelliteLoading:false,satelliteModule:null,satelliteMeshes:new Map(),satelliteTimer:null,cesium:null,cesiumReady:null,localAI:null};
+const sceneState = {view:'solar',selected:null,paused:false,elapsed:0,meshes:new Map(),orbitControls:null,renderer:null,scene:null,camera:null,fallback:null,earthLocationMarker:null,ephemerides:null,ephemerisLoading:false,satellites:[],satelliteLoading:false,satelliteModule:null,satelliteMeshes:new Map(),satelliteTimer:null,cesium:null,cesiumReady:null,localAI:null};
 let toastTimer;
 let deferredInstallPrompt=null;
 
@@ -275,13 +281,41 @@ function createEarthGlobe(){
   return viewer;
 }
 function showLocationProfile(latitude,longitude,name,properties={}){
-  sceneState.selected={id:'earth-location',name,type:'Earth location',description:'A location selected on the 3D Earth globe.',facts:{Latitude:`${latitude.toFixed(5)}°`,'Longitude':`${longitude.toFixed(5)}°`,Country:properties.country||'Not available',Region:properties.state||properties.county||'Not available'},source:'https://www.openstreetmap.org/copyright',updatedAt:new Date().toISOString()};
+  sceneState.selected={id:'earth-location',name,type:'Earth location',latitude,longitude,description:'A location selected on the 3D Earth globe.',facts:{Latitude:`${latitude.toFixed(5)}°`,'Longitude':`${longitude.toFixed(5)}°`,Country:properties.country||'Not available',Region:properties.state||properties.county||'Not available'},source:`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=12/${latitude}/${longitude}`,updatedAt:new Date().toISOString()};
   $('#object-name').textContent=name;$('#object-type').textContent='Earth location · 3D globe';
   $('#object-summary').textContent='Coordinates and place name from the selected globe point. Street-level imagery and detailed address coverage vary by location.';
   $('#object-facts').innerHTML=Object.entries(sceneState.selected.facts).map(([key,value])=>`<div><dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
-  $('#object-source').href='https://www.openstreetmap.org/copyright';$('#object-source').textContent='OpenStreetMap attribution ↗';
-  $('#object-data-status').textContent=`Place lookup: Photon / OpenStreetMap · ${new Date().toLocaleString()}`;
+  $('#object-source').href=sceneState.selected.source;$('#object-source').textContent='OpenStreetMap location ↗';
+  $('#object-data-status').textContent=`${properties.lookupSource||'Approximate bundled place coordinates'} · ${new Date().toLocaleString()}`;
   $('#focus-object').classList.add('hidden');$('#assistant-context').textContent=`Exploring ${name} · Earth location`;
+}
+function focusEarthCoordinates(latitude,longitude){
+  const lat=latitude*Math.PI/180,lon=longitude*Math.PI/180;
+  const radius=sceneState.fallback?2.2:objects.find(object=>object.id==='earth').radius*4.6;
+  const direction={x:Math.cos(lat)*Math.sin(lon),y:Math.sin(lat),z:Math.cos(lat)*Math.cos(lon)};
+  const point={x:direction.x*radius,y:direction.y*radius,z:direction.z*radius};
+  if(sceneState.fallback){
+    sceneState.fallback.target=point;sceneState.fallback.zoom=4.8;drawFallback();
+  }else if(sceneState.scene&&THREE){
+    const target=new THREE.Vector3(point.x,point.y,point.z);
+    const normal=new THREE.Vector3(direction.x,direction.y,direction.z);
+    if(!sceneState.earthLocationMarker){
+      sceneState.earthLocationMarker=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),new THREE.MeshBasicMaterial({color:0xffd277}));
+      sceneState.scene.add(sceneState.earthLocationMarker);
+    }
+    sceneState.earthLocationMarker.position.copy(target.clone().add(normal.clone().multiplyScalar(.08)));
+    sceneState.earthLocationMarker.visible=true;
+    sceneState.orbitControls.target.copy(target);
+    sceneState.camera.position.copy(target.clone().add(normal.multiplyScalar(radius*3)));
+    sceneState.orbitControls.update();
+  }
+}
+async function openEarthLocation(location){
+  setPage('Universe Map');setView('earth');
+  showLocationProfile(location.latitude,location.longitude,location.name,location.properties);
+  const viewer=await loadEarthGlobe();
+  if(viewer)viewer.camera.flyTo({destination:window.Cesium.Cartesian3.fromDegrees(location.longitude,location.latitude,1_200_000),duration:1.4});
+  else focusEarthCoordinates(location.latitude,location.longitude);
 }
 async function searchEarthPlace(query){
   const url=`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1&lang=en`;
@@ -290,10 +324,7 @@ async function searchEarthPlace(query){
   if(!feature)throw new Error(`No Earth location matched “${query}”.`);
   const [longitude,latitude]=feature.geometry.coordinates;
   const name=[feature.properties.name,feature.properties.state,feature.properties.country].filter(Boolean).join(', ')||`${latitude.toFixed(4)}°, ${longitude.toFixed(4)}°`;
-  setPage('Universe Map');setView('earth');showLocationProfile(latitude,longitude,name,feature.properties);
-  const viewer=await loadEarthGlobe();
-  if(viewer)viewer.camera.flyTo({destination:window.Cesium.Cartesian3.fromDegrees(longitude,latitude,1_200_000),duration:2});
-  else focusObject(objects.find(object=>object.id==='earth'));
+  await openEarthLocation({name,latitude,longitude,properties:{...feature.properties,lookupSource:'Photon / OpenStreetMap'}});
 }
 function parseHorizonsVector(result){
   const section=result.split('$$SOE')[1]?.split('$$EOE')[0];
@@ -597,6 +628,13 @@ function drawFallback(){
     ctx.fillStyle='#c3cee0';ctx.font='10px sans-serif';ctx.fillText(object.name,p.x+radius+4,p.y+3);
     state.hits.push({object,x:p.x,y:p.y,radius});
   }
+  if(sceneState.view==='earth'&&sceneState.selected?.id==='earth-location'){
+    const lat=sceneState.selected.latitude*Math.PI/180,lon=sceneState.selected.longitude*Math.PI/180;
+    const marker=project({x:2.2*Math.cos(lat)*Math.sin(lon),y:2.2*Math.sin(lat),z:2.2*Math.cos(lat)*Math.cos(lon)});
+    if(Number.isFinite(marker.x)&&Number.isFinite(marker.y)){
+      ctx.fillStyle='#ffd277';ctx.strokeStyle='#fff4d6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(marker.x,marker.y,6,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
+  }
 }
 function animateFallback(){
   if(!sceneState.fallback)return;
@@ -682,6 +720,7 @@ function setView(view){
     sceneState.fallback.target={x:0,y:0,z:0};sceneState.fallback.zoom=view==='deep'?30:earthView?8:30;
     drawObjects();drawFallback();
   }else if(sceneState.scene){
+    if(sceneState.earthLocationMarker)sceneState.earthLocationMarker.visible=earthView&&sceneState.selected?.id==='earth-location';
     for(const object of objects){
       const group=sceneState.meshes.get(object.id);
       if(!group)continue;
@@ -737,6 +776,8 @@ async function searchObject(query){
   let found=objects.find(object=>object.name.toLowerCase()===normalized)||objects.find(object=>object.name.toLowerCase().includes(normalized));
   if(!found&&/\biss\b|international space station/.test(normalized))found=objects.find(object=>object.id==='iss');
   if(found){setPage('Universe Map');selectObject(found.id,true);return true}
+  const knownLocation=knownEarthLocations.find(location=>location.aliases.includes(normalized));
+  if(knownLocation){await openEarthLocation(knownLocation);return true}
   announce('SEARCHING LIVE CATALOGUES');
   try{
     const scientific=await searchScientificCatalog(query);
