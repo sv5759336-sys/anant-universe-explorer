@@ -4,7 +4,7 @@ ANANT is a responsive, installable web app for exploring a curated set of astron
 
 ## Open ANANT on a phone
 
-The public app is deployed at **https://sv5759336-sys.github.io/anant-universe-explorer/**.
+The intended public app URL is **https://sv5759336-sys.github.io/anant-universe-explorer/**. The repository owner must first enable Pages in **Settings → Pages → Build and deployment → Source: GitHub Actions**. The first automatic deployment could not enable that setting because this session's GitHub integration lacks Pages-settings permission. After enabling it, rerun the **Deploy ANANT to GitHub Pages** workflow.
 
 - **Android:** open the link in Chrome, then choose **Install app** from the browser menu.
 - **iPhone/iPad:** open the link in Safari, tap **Share**, then **Add to Home Screen**.

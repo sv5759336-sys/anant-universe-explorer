@@ -15,7 +15,8 @@ RUN LOCALLY
 5. Internet access enables the Three.js renderer, Google Fonts and live NASA APOD. If the Three.js CDN is unreachable, the app uses its built-in interactive 3D projection instead.
 
 OPEN ON A PHONE
-- Public HTTPS app: https://sv5759336-sys.github.io/anant-universe-explorer/
+- Intended public HTTPS app: https://sv5759336-sys.github.io/anant-universe-explorer/
+- First enable Pages in the repository Settings > Pages > Build and deployment > Source: GitHub Actions, then rerun the Deploy ANANT to GitHub Pages workflow. The session's GitHub integration cannot change that repository setting.
 - Android: open in Chrome and choose Install app from the browser menu.
 - iPhone/iPad: open in Safari, tap Share, then Add to Home Screen.
 - The app shell can reopen offline after a first successful load. Live NASA content still requires internet.
